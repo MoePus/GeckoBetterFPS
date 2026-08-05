@@ -1,8 +1,8 @@
 package com.moepus.gbf.animation;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
-import software.bernie.geckolib.core.keyframe.BoneAnimationQueue;
+import software.bernie.geckolib.animation.keyframe.BoneAnimationQueue;
+import software.bernie.geckolib.cache.object.GeoBone;
 
 import java.util.Collection;
 import java.util.Map;
@@ -14,7 +14,7 @@ public final class AnimationQueueManager {
         this.activeQueues.clear();
     }
 
-    public void prepare(Map<String, BoneAnimationQueue> queues, Collection<CoreGeoBone> bones) {
+    public void prepare(Map<String, BoneAnimationQueue> queues, Collection<GeoBone> bones) {
         beginFrame();
 
         if (!hasSameBoneLayout(queues, bones)) {
@@ -22,7 +22,7 @@ public final class AnimationQueueManager {
             return;
         }
 
-        for (CoreGeoBone bone : bones) {
+        for (GeoBone bone : bones) {
             reset(queues.get(bone.getName()));
         }
     }
@@ -35,12 +35,12 @@ public final class AnimationQueueManager {
         ((BoneAnimationQueueExtension)(Object)queue).gbf$activate();
     }
 
-    static boolean hasSameBoneLayout(Map<String, BoneAnimationQueue> queues, Collection<CoreGeoBone> bones) {
+    static boolean hasSameBoneLayout(Map<String, BoneAnimationQueue> queues, Collection<GeoBone> bones) {
         if (queues.size() != bones.size()) {
             return false;
         }
 
-        for (CoreGeoBone bone : bones) {
+        for (GeoBone bone : bones) {
             BoneAnimationQueue queue = queues.get(bone.getName());
 
             if (queue == null || queue.bone() != bone) {
@@ -51,10 +51,10 @@ public final class AnimationQueueManager {
         return true;
     }
 
-    private void rebuild(Map<String, BoneAnimationQueue> queues, Collection<CoreGeoBone> bones) {
+    private void rebuild(Map<String, BoneAnimationQueue> queues, Collection<GeoBone> bones) {
         queues.clear();
 
-        for (CoreGeoBone bone : bones) {
+        for (GeoBone bone : bones) {
             BoneAnimationQueue queue = new BoneAnimationQueue(bone);
             reset(queue);
             queues.put(bone.getName(), queue);

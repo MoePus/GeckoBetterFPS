@@ -1,6 +1,5 @@
 package com.moepus.gbf.molang.compiler;
 
-import com.eliotlash.mclib.math.IValue;
 import com.moepus.gbf.ConfigParser;
 import com.moepus.gbf.molang.compiler.node.CachedAstNode;
 import org.objectweb.asm.ClassWriter;
@@ -8,6 +7,7 @@ import org.objectweb.asm.Label;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.commons.InstructionAdapter;
+import software.bernie.geckolib.loading.math.MathValue;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
@@ -40,7 +40,7 @@ public final class BytecodeGen {
     private BytecodeGen() {
     }
 
-    static IValue compile(CompiledAst ast) throws Exception {
+    static MathValue compile(CompiledAst ast) throws Exception {
         CompiledFactory factory = factoryFor(ast.root());
 
         return factory.bind(ast.references());
@@ -66,11 +66,11 @@ public final class BytecodeGen {
 
     private static CompiledFactory generateFactory(AstNode root) throws Exception {
         String className = GENERATED_CLASS_PREFIX + ORDINAL.getAndIncrement();
-        Context context = new Context(className, Type.getType(IValue.class));
+        Context context = new Context(className, Type.getType(MathValue.class));
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
 
-        writer.visit(Opcodes.V17, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, className, null,
-                Type.getInternalName(Object.class), new String[]{Type.getInternalName(IValue.class)});
+        writer.visit(Opcodes.V21, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, className, null,
+                Type.getInternalName(Object.class), new String[]{Type.getInternalName(MathValue.class)});
         writer.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL, "references",
                 Type.getDescriptor(Object[].class), null, null).visitEnd();
         generateConstructor(writer, context);
@@ -85,7 +85,7 @@ public final class BytecodeGen {
         Class<?> generatedClass = MethodHandles.lookup().defineHiddenClass(bytes, true).lookupClass();
         Constructor<?> constructor = generatedClass.getConstructor(Object[].class);
 
-        return references -> (IValue) constructor.newInstance((Object) references.toArray());
+        return references -> (MathValue) constructor.newInstance((Object) references.toArray());
     }
 
     private static void dumpClass(String className, byte[] bytes) {
@@ -156,7 +156,7 @@ public final class BytecodeGen {
 
     @FunctionalInterface
     private interface CompiledFactory {
-        IValue bind(List<IValue> references) throws Exception;
+        MathValue bind(List<MathValue> references) throws Exception;
     }
 
     private static final class CompilationFailure extends RuntimeException {
@@ -170,13 +170,13 @@ public final class BytecodeGen {
 
     public static final class Context {
         private final String className;
-        private final Type iValueType;
+        private final Type mathValueType;
         private final Map<CachedAstNode, Integer> cachedLocals = new IdentityHashMap<>();
         private int nextLocal = 1;
 
-        private Context(String className, Type iValueType) {
+        private Context(String className, Type mathValueType) {
             this.className = className;
-            this.iValueType = iValueType;
+            this.mathValueType = mathValueType;
         }
 
         public String className() {
@@ -184,7 +184,7 @@ public final class BytecodeGen {
         }
 
         public Context childScope() {
-            Context child = new Context(this.className, this.iValueType);
+            Context child = new Context(this.className, this.mathValueType);
             child.nextLocal = this.nextLocal;
 
             return child;
@@ -223,8 +223,8 @@ public final class BytecodeGen {
             method.getfield(this.className, "references", Type.getDescriptor(Object[].class));
             method.iconst(referenceIndex);
             method.aload(InstructionAdapter.OBJECT_TYPE);
-            method.checkcast(this.iValueType);
-            method.invokeinterface(this.iValueType.getInternalName(), "get",
+            method.checkcast(this.mathValueType);
+            method.invokeinterface(this.mathValueType.getInternalName(), "get",
                     Type.getMethodDescriptor(Type.DOUBLE_TYPE));
         }
     }

@@ -39,6 +39,10 @@ public record BinaryAstNode(BinaryOp op, AstNode left, AstNode right) implements
         return a != 0 && b != 0 ? 1 : 0;
     }
 
+    public static double modulus(double a, double b) {
+        return b == 0 ? a : a % b;
+    }
+
     public static double logicalOr(double a, double b) {
         return a == 0 && b == 0 ? 0 : 1;
     }
@@ -95,12 +99,12 @@ public record BinaryAstNode(BinaryOp op, AstNode left, AstNode right) implements
         MOD {
             @Override
             public double eval(double a, double b) {
-                return a % b;
+                return modulus(a, b);
             }
 
             @Override
             void emit(InstructionAdapter method) {
-                method.rem(Type.DOUBLE_TYPE);
+                emitBinaryHelper(method, "modulus");
             }
         },
         POW {

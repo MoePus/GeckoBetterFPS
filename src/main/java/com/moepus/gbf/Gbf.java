@@ -1,6 +1,6 @@
 package com.moepus.gbf;
 
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.fml.common.Mod;
 
 @Mod(Gbf.MODID)
 public class Gbf {

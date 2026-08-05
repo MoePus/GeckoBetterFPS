@@ -7,10 +7,12 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
+import org.mixinlite.injector.InjectLite;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoArmorRenderer;
@@ -84,12 +86,8 @@ public abstract class GeoArmorRendererMixin<T extends Item & GeoItem> implements
         this.gbf$boneRenderPlan.selectOnly(bone);
     }
 
-    /**
-     * @author MoePus
-     * @reason Do not retain a subtree selection across armor render calls.
-     */
-    @Overwrite(remap = false)
-    public void doPostRenderCleanup() {
+    @InjectLite(method = "doPostRenderCleanup", at = @At("HEAD"), remap = false)
+    private void gbf$disableBoneRenderPlan() {
         this.gbf$boneRenderPlan.disable();
     }
 

@@ -1,9 +1,8 @@
 package com.moepus.gbf.molang.compiler.node;
 
-import com.eliotlash.mclib.utils.Interpolations;
-import com.eliotlash.mclib.utils.MathUtils;
 import com.moepus.gbf.molang.compiler.AstNode;
 import com.moepus.gbf.molang.compiler.BytecodeGen;
+import net.minecraft.util.Mth;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.commons.InstructionAdapter;
 
@@ -105,7 +104,7 @@ public record DelegateAstNode(DelegateOp op, AstNode[] args) implements AstNode 
         CLAMP("clamp", 3) {
             @Override
             double eval(double[] args) {
-                return MathUtils.clamp(args[0], args[1], args[2]);
+                return Mth.clamp(args[0], args[1], args[2]);
             }
 
             @Override
@@ -113,7 +112,7 @@ public record DelegateAstNode(DelegateOp op, AstNode[] args) implements AstNode 
                 args[0].emit(context, method);
                 args[1].emit(context, method);
                 args[2].emit(context, method);
-                method.invokestatic(Type.getInternalName(MathUtils.class), "clamp",
+                method.invokestatic(Type.getInternalName(Mth.class), "clamp",
                         Type.getMethodDescriptor(Type.DOUBLE_TYPE, Type.DOUBLE_TYPE,
                                 Type.DOUBLE_TYPE, Type.DOUBLE_TYPE), false);
             }
@@ -121,15 +120,15 @@ public record DelegateAstNode(DelegateOp op, AstNode[] args) implements AstNode 
         LERP("lerp", 3) {
             @Override
             double eval(double[] args) {
-                return Interpolations.lerp(args[0], args[1], args[2]);
+                return Mth.lerp(args[2], args[0], args[1]);
             }
 
             @Override
             void emit(BytecodeGen.Context context, InstructionAdapter method, AstNode[] args) {
+                args[2].emit(context, method);
                 args[0].emit(context, method);
                 args[1].emit(context, method);
-                args[2].emit(context, method);
-                method.invokestatic(Type.getInternalName(Interpolations.class), "lerp",
+                method.invokestatic(Type.getInternalName(Mth.class), "lerp",
                         Type.getMethodDescriptor(Type.DOUBLE_TYPE, Type.DOUBLE_TYPE,
                                 Type.DOUBLE_TYPE, Type.DOUBLE_TYPE), false);
             }

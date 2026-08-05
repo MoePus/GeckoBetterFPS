@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.core.animatable.GeoAnimatable;
+import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.renderer.GeoRenderer;
-import software.bernie.geckolib.util.RenderUtils;
+import software.bernie.geckolib.util.RenderUtil;
 
 import java.util.List;
 
@@ -27,9 +27,16 @@ public interface GeoRendererBonePlanMixin<T extends GeoAnimatable> extends BoneR
     @Overwrite(remap = false)
     default void actuallyRender(PoseStack poseStack, T animatable, BakedGeoModel model, RenderType renderType,
                                 MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                                float partialTick, int packedLight, int packedOverlay,
-                                float red, float green, float blue, float alpha) {
+                                float partialTick, int packedLight, int packedOverlay, int colour) {
         GeoRenderer<T> renderer = (GeoRenderer<T>)(Object)this;
+        if (buffer == null) {
+            if (renderType == null) {
+                return;
+            }
+
+            buffer = bufferSource.getBuffer(renderType);
+        }
+
         BoneRenderPlan plan = gbf$getBoneRenderPlan();
         List<GeoBone> bones = model.topLevelBones();
         plan.prepare(model, !renderer.getRenderLayers().isEmpty());
@@ -40,7 +47,7 @@ public interface GeoRendererBonePlanMixin<T extends GeoAnimatable> extends BoneR
 
             if (plan.classify(bone) != BoneVisit.SKIP_SUBTREE) {
                 renderer.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender,
-                        partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+                        partialTick, packedLight, packedOverlay, colour);
             }
         }
     }
@@ -52,8 +59,7 @@ public interface GeoRendererBonePlanMixin<T extends GeoAnimatable> extends BoneR
     @Overwrite(remap = false)
     default void renderRecursively(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType,
                                    MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                                   float partialTick, int packedLight, int packedOverlay,
-                                   float red, float green, float blue, float alpha) {
+                                   float partialTick, int packedLight, int packedOverlay, int colour) {
         GeoRenderer<T> renderer = (GeoRenderer<T>)(Object)this;
         BoneVisit visit = gbf$getBoneRenderPlan().classify(bone);
 
@@ -62,10 +68,11 @@ public interface GeoRendererBonePlanMixin<T extends GeoAnimatable> extends BoneR
         }
 
         poseStack.pushPose();
-        RenderUtils.prepMatrixForBone(poseStack, bone);
+        RenderUtil.prepMatrixForBone(poseStack, bone);
+        buffer = renderer.checkAndRefreshBuffer(isReRender, buffer, bufferSource, renderType);
 
         if (visit == BoneVisit.RENDER) {
-            renderer.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            renderer.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
 
             if (!isReRender) {
                 renderer.applyRenderLayersForBone(poseStack, animatable, bone, renderType, bufferSource, buffer,
@@ -74,7 +81,7 @@ public interface GeoRendererBonePlanMixin<T extends GeoAnimatable> extends BoneR
         }
 
         renderer.renderChildBones(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender,
-                partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+                partialTick, packedLight, packedOverlay, colour);
         poseStack.popPose();
     }
 
@@ -85,8 +92,7 @@ public interface GeoRendererBonePlanMixin<T extends GeoAnimatable> extends BoneR
     @Overwrite(remap = false)
     default void renderChildBones(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                                  float partialTick, int packedLight, int packedOverlay,
-                                  float red, float green, float blue, float alpha) {
+                                  float partialTick, int packedLight, int packedOverlay, int colour) {
         GeoRenderer<T> renderer = (GeoRenderer<T>)(Object)this;
         BoneRenderPlan plan = gbf$getBoneRenderPlan();
 
@@ -100,7 +106,7 @@ public interface GeoRendererBonePlanMixin<T extends GeoAnimatable> extends BoneR
 
             if (plan.classify(child) != BoneVisit.SKIP_SUBTREE) {
                 renderer.renderRecursively(poseStack, animatable, child, renderType, bufferSource, buffer, isReRender,
-                        partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+                        partialTick, packedLight, packedOverlay, colour);
             }
         }
     }

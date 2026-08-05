@@ -7,7 +7,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import me.jellysquid.mods.sodium.client.render.vertex.buffer.SodiumBufferBuilder;
+import net.caffeinemc.mods.sodium.api.util.ColorARGB;
 import net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
@@ -21,16 +21,18 @@ import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.cache.object.GeoQuad;
 import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.renderer.GeoRenderer;
-import software.bernie.geckolib.util.RenderUtils;
+import software.bernie.geckolib.util.RenderUtil;
 
 @Mixin(value = GeoRenderer.class, remap = false)
 public interface GeoRendererMixin {
     @Unique
-    default void gbf$createVerticesOfQuad(GeoQuad quad, Matrix4f poseState, Vector3f normal, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    default void gbf$createVerticesOfQuad(GeoQuad quad, Matrix4f poseState, Vector3f normal,
+                                          VertexConsumer buffer, int packedLight, int packedOverlay, int colour) {
         Vector3f transformed = new Vector3f();
         for (GeoVertex vertex : quad.vertices()) {
             vertex.position().mulPosition(poseState, transformed);
-            buffer.vertex(transformed.x(), transformed.y(), transformed.z(), red, green, blue, alpha, vertex.texU(), vertex.texV(), packedOverlay, packedLight, normal.x(), normal.y(), normal.z());
+            buffer.addVertex(transformed.x(), transformed.y(), transformed.z(), colour, vertex.texU(), vertex.texV(),
+                    packedOverlay, packedLight, normal.x(), normal.y(), normal.z());
         }
     }
 
@@ -40,7 +42,7 @@ public interface GeoRendererMixin {
      */
     @Overwrite(remap = false)
     default void renderCube(PoseStack poseStack, GeoCube cube, VertexConsumer buffer, int packedLight,
-                            int packedOverlay, float red, float green, float blue, float alpha) {
+                            int packedOverlay, int colour) {
         Vec3 rotation = cube.rotation();
         if (!rotation.equals(Vec3.ZERO)) {
             Vec3 pivot = cube.pivot();
@@ -51,17 +53,13 @@ public interface GeoRendererMixin {
 
         VertexBufferWriter writer = VertexBufferWriter.tryOf(buffer);
         if (writer != null) {
+            int sodiumColour = ColorARGB.toABGR(colour);
             if (buffer instanceof BufferBuilder bb) {
                 if (bb.format == DefaultVertexFormat.NEW_ENTITY) {
-                    SodiumCubeRenderer.renderCube(poseStack, cube, writer, packedLight, packedOverlay, red, green, blue, alpha);
+                    SodiumCubeRenderer.renderCube(poseStack, cube, writer, packedLight, packedOverlay, sodiumColour);
                     return;
                 } else if (bb.format == IrisEntityVertex.FORMAT) {
-                    IrisCubeRenderer.renderCube(poseStack, cube, writer, packedLight, packedOverlay, red, green, blue, alpha);
-                    return;
-                }
-            } else if (buffer instanceof SodiumBufferBuilder sbb) {
-                if (sbb.getOriginalBufferBuilder().format == DefaultVertexFormat.NEW_ENTITY) {
-                    SodiumCubeRenderer.renderCube(poseStack, cube, writer, packedLight, packedOverlay, red, green, blue, alpha);
+                    IrisCubeRenderer.renderCube(poseStack, cube, writer, packedLight, packedOverlay, sodiumColour);
                     return;
                 }
             }
@@ -76,8 +74,8 @@ public interface GeoRendererMixin {
 
             quad.normal().mul(normalisedPoseState, normal);
 
-            RenderUtils.fixInvertedFlatCube(cube, normal);
-            gbf$createVerticesOfQuad(quad, poseState, normal, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            RenderUtil.fixInvertedFlatCube(cube, normal);
+            gbf$createVerticesOfQuad(quad, poseState, normal, buffer, packedLight, packedOverlay, colour);
         }
     }
 }

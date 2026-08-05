@@ -6,17 +6,17 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
-import software.bernie.geckolib.util.RenderUtils;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.util.RenderUtil;
 
-@Mixin(value = RenderUtils.class, remap = false)
+@Mixin(value = RenderUtil.class, remap = false)
 public abstract class RenderUtilsMixin {
     /**
      * @author MoePus
      * @reason Faster Rendering
      */
     @Overwrite(remap = false)
-    public static void rotateMatrixAroundBone(PoseStack poseStack, CoreGeoBone bone) {
+    public static void rotateMatrixAroundBone(PoseStack poseStack, GeoBone bone) {
         if (bone.getRotZ() != 0 || bone.getRotY() != 0 || bone.getRotX() != 0) {
             poseStack.mulPose(new Quaternionf().rotationZYX(bone.getRotZ(), bone.getRotY(), bone.getRotX()));
         }

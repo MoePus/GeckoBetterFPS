@@ -5,8 +5,8 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import software.bernie.geckolib.core.keyframe.AnimationPointQueue;
-import software.bernie.geckolib.core.keyframe.BoneAnimationQueue;
+import software.bernie.geckolib.animation.keyframe.AnimationPointQueue;
+import software.bernie.geckolib.animation.keyframe.BoneAnimationQueue;
 
 @Mixin(value = BoneAnimationQueue.class, remap = false)
 public abstract class BoneAnimationQueueMixin implements BoneAnimationQueueExtension {

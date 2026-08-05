@@ -1,12 +1,11 @@
 package com.moepus.gbf.renderer;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.caffeinemc.mods.sodium.api.vertex.attributes.common.*;
-import net.caffeinemc.mods.sodium.api.vertex.format.VertexFormatDescription;
-import net.caffeinemc.mods.sodium.api.vertex.format.VertexFormatRegistry;
 
 public class EntityVertex {
-	public static final VertexFormatDescription FORMAT;
+	public static final VertexFormat FORMAT;
 	public static final int STRIDE = 36;
 
 	public EntityVertex() {
@@ -22,6 +21,6 @@ public class EntityVertex {
 	}
 
 	static {
-		FORMAT = VertexFormatRegistry.instance().get(DefaultVertexFormat.NEW_ENTITY);
+		FORMAT = DefaultVertexFormat.NEW_ENTITY;
 	}
 }

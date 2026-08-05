@@ -1,13 +1,12 @@
 package com.moepus.gbf.animation;
 
-import com.eliotlash.mclib.utils.Interpolations;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.EasingType;
-import software.bernie.geckolib.core.keyframe.AnimationPoint;
-import software.bernie.geckolib.core.keyframe.BoneAnimationQueue;
-import software.bernie.geckolib.core.state.BoneSnapshot;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.EasingType;
+import software.bernie.geckolib.animation.keyframe.AnimationPoint;
+import software.bernie.geckolib.animation.keyframe.BoneAnimationQueue;
+import software.bernie.geckolib.animation.state.BoneSnapshot;
+import software.bernie.geckolib.cache.object.GeoBone;
 
 import java.util.Collection;
 import java.util.Map;
@@ -17,9 +16,9 @@ public final class AnimationTickOptimizer {
     private double resetTickLength;
     private double inverseResetTickLength;
 
-    public Map<String, BoneSnapshot> updateBoneSnapshots(Collection<CoreGeoBone> bones,
+    public Map<String, BoneSnapshot> updateBoneSnapshots(Collection<GeoBone> bones,
                                                          Map<String, BoneSnapshot> snapshots) {
-        for (CoreGeoBone bone : bones) {
+        for (GeoBone bone : bones) {
             if (!snapshots.containsKey(bone.getName())) {
                 snapshots.put(bone.getName(), BoneSnapshot.copy(bone.getInitialSnapshot()));
             }
@@ -44,8 +43,8 @@ public final class AnimationTickOptimizer {
         this.inverseResetTickLength = resetTickLength == 0 ? 0 : 1 / resetTickLength;
     }
 
-    public void resetBones(Collection<CoreGeoBone> bones, Map<String, BoneSnapshot> snapshots) {
-        for (CoreGeoBone bone : bones) {
+    public void resetBones(Collection<GeoBone> bones, Map<String, BoneSnapshot> snapshots) {
+        for (GeoBone bone : bones) {
             boolean resetRotation = !bone.hasRotationChanged();
             boolean resetPosition = !bone.hasPositionChanged();
             boolean resetScale = !bone.hasScaleChanged();
@@ -70,7 +69,7 @@ public final class AnimationTickOptimizer {
     }
 
     private void applyQueue(BoneAnimationQueue queue, BoneSnapshot snapshot, EasingType easingType) {
-        CoreGeoBone bone = queue.bone();
+        GeoBone bone = queue.bone();
         BoneSnapshot initial = bone.getInitialSnapshot();
         AnimationPoint rotX = queue.rotationXQueue().poll();
         AnimationPoint rotY = queue.rotationYQueue().poll();
@@ -108,7 +107,7 @@ public final class AnimationTickOptimizer {
         }
     }
 
-    private void resetRotation(CoreGeoBone bone, BoneSnapshot initial, BoneSnapshot saved) {
+    private void resetRotation(GeoBone bone, BoneSnapshot initial, BoneSnapshot saved) {
         if (isRotationSettled(bone, initial, saved)) {
             return;
         }
@@ -147,12 +146,12 @@ public final class AnimationTickOptimizer {
             return;
         }
 
-        bone.setRotX((float)Interpolations.lerp(lastX, initialX, percentage));
-        bone.setRotY((float)Interpolations.lerp(lastY, initialY, percentage));
-        bone.setRotZ((float)Interpolations.lerp(lastZ, initialZ, percentage));
+        bone.setRotX((float)lerp(lastX, initialX, percentage));
+        bone.setRotY((float)lerp(lastY, initialY, percentage));
+        bone.setRotZ((float)lerp(lastZ, initialZ, percentage));
     }
 
-    private void resetPosition(CoreGeoBone bone, BoneSnapshot initial, BoneSnapshot saved) {
+    private void resetPosition(GeoBone bone, BoneSnapshot initial, BoneSnapshot saved) {
         if (isPositionSettled(bone, initial, saved)) {
             return;
         }
@@ -173,12 +172,12 @@ public final class AnimationTickOptimizer {
             return;
         }
 
-        bone.setPosX((float)Interpolations.lerp(saved.getOffsetX(), initialX, percentage));
-        bone.setPosY((float)Interpolations.lerp(saved.getOffsetY(), initialY, percentage));
-        bone.setPosZ((float)Interpolations.lerp(saved.getOffsetZ(), initialZ, percentage));
+        bone.setPosX((float)lerp(saved.getOffsetX(), initialX, percentage));
+        bone.setPosY((float)lerp(saved.getOffsetY(), initialY, percentage));
+        bone.setPosZ((float)lerp(saved.getOffsetZ(), initialZ, percentage));
     }
 
-    private void resetScale(CoreGeoBone bone, BoneSnapshot initial, BoneSnapshot saved) {
+    private void resetScale(GeoBone bone, BoneSnapshot initial, BoneSnapshot saved) {
         if (isScaleSettled(bone, initial, saved)) {
             return;
         }
@@ -199,9 +198,9 @@ public final class AnimationTickOptimizer {
             return;
         }
 
-        bone.setScaleX((float)Interpolations.lerp(saved.getScaleX(), initialX, percentage));
-        bone.setScaleY((float)Interpolations.lerp(saved.getScaleY(), initialY, percentage));
-        bone.setScaleZ((float)Interpolations.lerp(saved.getScaleZ(), initialZ, percentage));
+        bone.setScaleX((float)lerp(saved.getScaleX(), initialX, percentage));
+        bone.setScaleY((float)lerp(saved.getScaleY(), initialY, percentage));
+        bone.setScaleZ((float)lerp(saved.getScaleZ(), initialZ, percentage));
     }
 
     private double resetPercentage(double lastResetTick) {
@@ -210,7 +209,7 @@ public final class AnimationTickOptimizer {
                 : Math.min((this.animTime - lastResetTick) * this.inverseResetTickLength, 1);
     }
 
-    private static boolean isRotationSettled(CoreGeoBone bone, BoneSnapshot initial, BoneSnapshot saved) {
+    private static boolean isRotationSettled(GeoBone bone, BoneSnapshot initial, BoneSnapshot saved) {
         return !saved.isRotAnimInProgress()
                 && sameFloat(saved.getRotX(), initial.getRotX())
                 && sameFloat(saved.getRotY(), initial.getRotY())
@@ -220,7 +219,7 @@ public final class AnimationTickOptimizer {
                 && sameFloat(bone.getRotZ(), initial.getRotZ());
     }
 
-    private static boolean isPositionSettled(CoreGeoBone bone, BoneSnapshot initial, BoneSnapshot saved) {
+    private static boolean isPositionSettled(GeoBone bone, BoneSnapshot initial, BoneSnapshot saved) {
         return !saved.isPosAnimInProgress()
                 && sameFloat(saved.getOffsetX(), initial.getOffsetX())
                 && sameFloat(saved.getOffsetY(), initial.getOffsetY())
@@ -230,7 +229,7 @@ public final class AnimationTickOptimizer {
                 && sameFloat(bone.getPosZ(), initial.getOffsetZ());
     }
 
-    private static boolean isScaleSettled(CoreGeoBone bone, BoneSnapshot initial, BoneSnapshot saved) {
+    private static boolean isScaleSettled(GeoBone bone, BoneSnapshot initial, BoneSnapshot saved) {
         return !saved.isScaleAnimInProgress()
                 && sameFloat(saved.getScaleX(), initial.getScaleX())
                 && sameFloat(saved.getScaleY(), initial.getScaleY())
@@ -242,6 +241,10 @@ public final class AnimationTickOptimizer {
 
     private static boolean sameFloat(float left, float right) {
         return Float.floatToRawIntBits(left) == Float.floatToRawIntBits(right);
+    }
+
+    private static double lerp(double start, double end, double delta) {
+        return start + (end - start) * delta;
     }
 
     private static boolean isSuspectedCompletedRotation(float lastRotation) {

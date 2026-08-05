@@ -1,8 +1,8 @@
 package com.moepus.gbf.molang.compiler;
 
-import com.eliotlash.mclib.math.IValue;
+import software.bernie.geckolib.loading.math.MathValue;
 
 import java.util.List;
 
-record CompiledAst(AstNode root, List<IValue> references) {
+record CompiledAst(AstNode root, List<MathValue> references) {
 }

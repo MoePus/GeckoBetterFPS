@@ -1,19 +1,19 @@
 package com.moepus.gbf.molang.compiler;
 
-import com.eliotlash.mclib.math.Constant;
-import com.eliotlash.mclib.math.IValue;
 import com.moepus.gbf.molang.compiler.node.ConstantAstNode;
+import software.bernie.geckolib.loading.math.MathValue;
+import software.bernie.geckolib.loading.math.value.Constant;
 
 /**
- * Converts mclib's interpreted value tree to an optimized AST and emits JVM bytecode for it.
+ * Converts GeckoLib's interpreted value tree to an optimized AST and emits JVM bytecode for it.
  */
 public final class MolangCompiler {
     private MolangCompiler() {
     }
 
-    public static IValue compile(IValue value) {
+    public static MathValue compile(MathValue value) {
         try {
-            CompiledAst converted = MclibToAst.convert(value);
+            CompiledAst converted = MathValueToAst.convert(value);
             AstNode optimized = AstOptimizer.optimize(converted.root());
 
             if (optimized instanceof ConstantAstNode constant) {

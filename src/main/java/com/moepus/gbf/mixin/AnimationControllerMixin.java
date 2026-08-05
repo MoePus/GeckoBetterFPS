@@ -12,11 +12,11 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Slice;
-import software.bernie.geckolib.core.animatable.GeoAnimatable;
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.EasingType;
-import software.bernie.geckolib.core.keyframe.BoneAnimationQueue;
+import software.bernie.geckolib.animatable.GeoAnimatable;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.EasingType;
+import software.bernie.geckolib.animation.keyframe.BoneAnimationQueue;
+import software.bernie.geckolib.cache.object.GeoBone;
 
 import java.util.Collection;
 import java.util.Map;
@@ -37,7 +37,7 @@ public abstract class AnimationControllerMixin<T extends GeoAnimatable> implemen
      * @reason Reuse the queue layout instead of rebuilding it every animation frame.
      */
     @Overwrite(remap = false)
-    private void createInitialQueues(Collection<CoreGeoBone> bones) {
+    private void createInitialQueues(Collection<GeoBone> bones) {
         this.gbf$queueManager.prepare(this.boneAnimationQueues, bones);
     }
 
@@ -47,7 +47,7 @@ public abstract class AnimationControllerMixin<T extends GeoAnimatable> implemen
             ordinal = 0
     ), slice = @Slice(from = @At(
             value = "FIELD",
-            target = "Lsoftware/bernie/geckolib/core/animation/AnimationController;boneAnimationQueues:Ljava/util/Map;",
+            target = "Lsoftware/bernie/geckolib/animation/AnimationController;boneAnimationQueues:Ljava/util/Map;",
             opcode = Opcodes.GETFIELD
     )), remap = false)
     private Object gbf$trackActiveQueue(Map<?, ?> map, Object key) {
