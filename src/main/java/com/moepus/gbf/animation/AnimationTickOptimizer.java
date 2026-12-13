@@ -29,11 +29,12 @@ public final class AnimationTickOptimizer {
 
     public void applyActiveQueues(AnimationController<?> controller, Map<String, BoneSnapshot> snapshots) {
         AnimationControllerExtension extension = (AnimationControllerExtension)controller;
+        EasingType easingType = extension.gbf$getEasingType();
         ObjectArrayList<BoneAnimationQueue> queues = extension.gbf$getActiveQueues();
 
         for (int i = 0, size = queues.size(); i < size; i++) {
             BoneAnimationQueue queue = queues.get(i);
-            applyQueue(queue, snapshots.get(queue.bone().getName()), extension.gbf$getEasingType());
+            applyQueue(queue, snapshots.get(queue.bone().getName()), easingType);
         }
     }
 

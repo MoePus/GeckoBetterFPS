@@ -12,26 +12,36 @@ import org.lwjgl.system.MemoryUtil;
 import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.cache.object.GeoQuad;
 import software.bernie.geckolib.cache.object.GeoVertex;
-import software.bernie.geckolib.util.RenderUtil;
 
 public class IrisCubeRenderer {
     private static final long SCRATCH_BUFFER = MemoryUtil.nmemAlignedAlloc(64, 4 * IrisEntityVertex.STRIDE);
 
-    static private void createVerticesOfQuad(GeoQuad quad, Matrix4f poseState, Vector3f normal, VertexBufferWriter writer, int packedLight, int packedOverlay, int color) {
-        GeoVertex[] vertices = quad.vertices();
-        if (vertices.length != 4)
-            return;
-
+    static public void renderCube(PoseStack poseStack, GeoCube cube, VertexBufferWriter writer, int packedLight,
+                                  int packedOverlay, int color) {
+        Matrix3f normalisedPoseState = poseStack.last().normal();
+        Matrix4f poseState = poseStack.last().pose();
+        Vector3f normal = new Vector3f();
         Vector3f pos0 = new Vector3f();
         Vector3f pos1 = new Vector3f();
         Vector3f pos2 = new Vector3f();
         Vector3f pos3 = new Vector3f();
 
-        vertices[0].position().mulPosition(poseState, pos0);
-        vertices[1].position().mulPosition(poseState, pos1);
-        vertices[2].position().mulPosition(poseState, pos2);
-        vertices[3].position().mulPosition(poseState, pos3);
+        for (GeoQuad quad : cube.quads()) {
+            if (quad == null || quad.vertices().length != 4)
+                continue;
 
+            GeoVertex[] vertices = quad.vertices();
+            vertices[0].position().mulPosition(poseState, pos0);
+            vertices[1].position().mulPosition(poseState, pos1);
+            vertices[2].position().mulPosition(poseState, pos2);
+            vertices[3].position().mulPosition(poseState, pos3);
+            QuadNormal.transform(cube, quad, normalisedPoseState, pos0, normal);
+            writeQuad(vertices, pos0, pos1, pos2, pos3, normal, writer, packedLight, packedOverlay, color);
+        }
+    }
+
+    private static void writeQuad(GeoVertex[] vertices, Vector3f pos0, Vector3f pos1, Vector3f pos2, Vector3f pos3,
+                                  Vector3f normal, VertexBufferWriter writer, int packedLight, int packedOverlay, int color) {
         int tangent = NormalHelper.computeTangent(
                 normal.x(), normal.y(), normal.z(),
                 pos0.x(), pos0.y(), pos0.z(), vertices[0].texU(), vertices[0].texV(),
@@ -59,22 +69,6 @@ public class IrisCubeRenderer {
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
             writer.sodium$push(stack, buffer, 4, IrisEntityVertex.FORMAT);
-        }
-    }
-
-    static public void renderCube(PoseStack poseStack, GeoCube cube, VertexBufferWriter writer, int packedLight,
-                                  int packedOverlay, int color) {
-        Matrix3f normalisedPoseState = poseStack.last().normal();
-        Matrix4f poseState = poseStack.last().pose();
-        Vector3f normal = new Vector3f();
-        for (GeoQuad quad : cube.quads()) {
-            if (quad == null)
-                continue;
-
-            quad.normal().mul(normalisedPoseState, normal);
-
-            RenderUtil.fixInvertedFlatCube(cube, normal);
-            createVerticesOfQuad(quad, poseState, normal, writer, packedLight, packedOverlay, color);
         }
     }
 }

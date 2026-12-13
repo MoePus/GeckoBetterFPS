@@ -2,6 +2,7 @@ package com.moepus.gbf.mixin;
 
 import com.moepus.gbf.renderer.IrisCubeRenderer;
 import com.moepus.gbf.renderer.IrisEntityVertex;
+import com.moepus.gbf.renderer.QuadNormal;
 import com.moepus.gbf.renderer.SodiumCubeRenderer;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -16,26 +17,13 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
-import org.spongepowered.asm.mixin.Unique;
 import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.cache.object.GeoQuad;
 import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.renderer.GeoRenderer;
-import software.bernie.geckolib.util.RenderUtil;
 
 @Mixin(value = GeoRenderer.class, remap = false)
 public interface GeoRendererMixin {
-    @Unique
-    default void gbf$createVerticesOfQuad(GeoQuad quad, Matrix4f poseState, Vector3f normal,
-                                          VertexConsumer buffer, int packedLight, int packedOverlay, int colour) {
-        Vector3f transformed = new Vector3f();
-        for (GeoVertex vertex : quad.vertices()) {
-            vertex.position().mulPosition(poseState, transformed);
-            buffer.addVertex(transformed.x(), transformed.y(), transformed.z(), colour, vertex.texU(), vertex.texV(),
-                    packedOverlay, packedLight, normal.x(), normal.y(), normal.z());
-        }
-    }
-
     /**
      * @author MoePus
      * @reason Faster Rendering
@@ -68,14 +56,21 @@ public interface GeoRendererMixin {
         Matrix3f normalisedPoseState = poseStack.last().normal();
         Matrix4f poseState = poseStack.last().pose();
         Vector3f normal = new Vector3f();
+        Vector3f position = new Vector3f();
         for (GeoQuad quad : cube.quads()) {
             if (quad == null)
                 continue;
 
-            quad.normal().mul(normalisedPoseState, normal);
-
-            RenderUtil.fixInvertedFlatCube(cube, normal);
-            gbf$createVerticesOfQuad(quad, poseState, normal, buffer, packedLight, packedOverlay, colour);
+            GeoVertex[] vertices = quad.vertices();
+            for (int i = 0; i < vertices.length; i++) {
+                GeoVertex vertex = vertices[i];
+                vertex.position().mulPosition(poseState, position);
+                if (i == 0) {
+                    QuadNormal.transform(cube, quad, normalisedPoseState, position, normal);
+                }
+                buffer.addVertex(position.x(), position.y(), position.z(), colour, vertex.texU(), vertex.texV(),
+                        packedOverlay, packedLight, normal.x(), normal.y(), normal.z());
+            }
         }
     }
 }

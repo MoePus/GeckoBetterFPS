@@ -7,6 +7,7 @@ import com.moepus.gbf.molang.compiler.node.ReferenceAstNode;
 import com.moepus.gbf.molang.compiler.node.TernaryAstNode;
 import com.moepus.gbf.molang.compiler.node.UnaryAstNode;
 import software.bernie.geckolib.loading.math.MathValue;
+import software.bernie.geckolib.loading.math.Operator;
 import software.bernie.geckolib.loading.math.function.MathFunction;
 import software.bernie.geckolib.loading.math.value.BooleanNegate;
 import software.bernie.geckolib.loading.math.value.Calculation;
@@ -29,8 +30,6 @@ final class MathValueToAst {
             Map.entry("/", BinaryAstNode.BinaryOp.DIV),
             Map.entry("%", BinaryAstNode.BinaryOp.MOD),
             Map.entry("^", BinaryAstNode.BinaryOp.POW),
-            Map.entry("&&", BinaryAstNode.BinaryOp.AND),
-            Map.entry("||", BinaryAstNode.BinaryOp.OR),
             Map.entry("<", BinaryAstNode.BinaryOp.LT),
             Map.entry("<=", BinaryAstNode.BinaryOp.LTE),
             Map.entry(">", BinaryAstNode.BinaryOp.GT),
@@ -76,6 +75,17 @@ final class MathValueToAst {
     }
 
     private AstNode calculationNode(Calculation calculation) {
+        // GeckoLib short-circuits logical operators and normalizes their result to 0 or 1.
+        if (calculation.operator() == Operator.AND || calculation.operator() == Operator.OR) {
+            AstNode left = nodeFor(calculation.argA());
+            AstNode zero = new ConstantAstNode(0);
+            AstNode one = new ConstantAstNode(1);
+            AstNode right = new TernaryAstNode(nodeFor(calculation.argB()), one, zero);
+            return calculation.operator() == Operator.AND
+                    ? new TernaryAstNode(left, right, zero)
+                    : new TernaryAstNode(left, one, right);
+        }
+
         BinaryAstNode.BinaryOp operation = BINARY_OPERATIONS.get(calculation.operator().symbol());
         if (operation == null)
             return new ReferenceAstNode(reference(calculation));

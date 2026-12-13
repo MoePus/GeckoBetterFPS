@@ -35,16 +35,8 @@ public record BinaryAstNode(BinaryOp op, AstNode left, AstNode right) implements
         return a / (b == 0 ? 1 : b);
     }
 
-    public static double logicalAnd(double a, double b) {
-        return a != 0 && b != 0 ? 1 : 0;
-    }
-
     public static double modulus(double a, double b) {
         return b == 0 ? a : a % b;
-    }
-
-    public static double logicalOr(double a, double b) {
-        return a == 0 && b == 0 ? 0 : 1;
     }
 
     private static boolean approximatelyEqual(double a, double b) {
@@ -116,28 +108,6 @@ public record BinaryAstNode(BinaryOp op, AstNode left, AstNode right) implements
             @Override
             void emit(InstructionAdapter method) {
                 method.invokestatic(Type.getInternalName(Math.class), "pow", binaryDoubleDescriptor(), false);
-            }
-        },
-        AND {
-            @Override
-            public double eval(double a, double b) {
-                return logicalAnd(a, b);
-            }
-
-            @Override
-            void emit(InstructionAdapter method) {
-                emitBinaryHelper(method, "logicalAnd");
-            }
-        },
-        OR {
-            @Override
-            public double eval(double a, double b) {
-                return logicalOr(a, b);
-            }
-
-            @Override
-            void emit(InstructionAdapter method) {
-                emitBinaryHelper(method, "logicalOr");
             }
         },
         LT {

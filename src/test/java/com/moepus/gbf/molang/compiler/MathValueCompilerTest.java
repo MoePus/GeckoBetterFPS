@@ -99,6 +99,29 @@ class MathValueCompilerTest {
     }
 
     @Test
+    void logicalOperatorsShortCircuitAndNormalizeTheRightOperand() {
+        Variable left = new Variable("left", 0);
+        CountingValue right = new CountingValue(-3);
+        Calculation andExpression = new Calculation(Operator.AND, left, right);
+        Calculation orExpression = new Calculation(Operator.OR, left, right);
+        MathValue and = MolangCompiler.compile(andExpression);
+        MathValue or = MolangCompiler.compile(orExpression);
+        assertNotSame(andExpression, and);
+        assertNotSame(orExpression, or);
+
+        assertEquals(0, and.get());
+        assertEquals(0, right.calls);
+        assertEquals(1, or.get());
+        assertEquals(1, right.calls);
+
+        left.set(2);
+        assertEquals(1, or.get());
+        assertEquals(1, right.calls);
+        assertEquals(1, and.get());
+        assertEquals(2, right.calls);
+    }
+
+    @Test
     void ternaryEvaluatesOnlyTheSelectedBranch() {
         Variable condition = new Variable("condition", 1);
         CountingValue ifTrue = new CountingValue(4);

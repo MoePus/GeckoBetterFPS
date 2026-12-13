@@ -49,7 +49,7 @@ public abstract class AnimationControllerMixin<T extends GeoAnimatable> implemen
             value = "FIELD",
             target = "Lsoftware/bernie/geckolib/animation/AnimationController;boneAnimationQueues:Ljava/util/Map;",
             opcode = Opcodes.GETFIELD
-    )), remap = false)
+    )), require = 2, allow = 2, remap = false)
     private Object gbf$trackActiveQueue(Map<?, ?> map, Object key) {
         Object value = map.get(key);
 
