@@ -29,6 +29,12 @@ repositories {
         }
     }
     maven { url = "https://maven.theillusivec4.top" }
+    maven {
+        url = "https://maven.caffeinemc.net/releases"
+        content {
+            includeGroup "net.caffeinemc"
+        }
+    }
 }
 
 neoForge {
@@ -74,7 +80,8 @@ dependencies {
     jarJar "org.mixinlite:mixinlite:0.2.0"
 
     implementation "curse.maven:geckolib-388172:8350073"
-    implementation "maven.modrinth:sodium:mc${minecraft_version}-${sodium_version}-neoforge"
+    compileOnly "net.caffeinemc:sodium-neoforge-api:${sodium_version}+mc${minecraft_version}"
+    runtimeOnly "net.caffeinemc:sodium-neoforge:${sodium_version}+mc${minecraft_version}@jar"
     implementation "maven.modrinth:iris:${iris_version}+${minecraft_version}-neoforge"
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'

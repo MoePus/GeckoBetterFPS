@@ -58,7 +58,7 @@ public class IrisCubeRenderer {
         IrisEntityVertex.write(ptr, pos3.x(), pos3.y(), pos3.z(), color, vertices[3].texU(), vertices[3].texV(), mid_u, mid_v, packedOverlay, packedLight, inormal, tangent);
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            writer.push(stack, buffer, 4, IrisEntityVertex.FORMAT);
+            writer.sodium$push(stack, buffer, 4, IrisEntityVertex.FORMAT);
         }
     }
 

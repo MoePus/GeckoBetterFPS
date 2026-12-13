@@ -33,7 +33,7 @@ public class SodiumCubeRenderer {
             ptr += EntityVertex.STRIDE;
         }
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            writer.push(stack, buffer, quad.vertices().length, EntityVertex.FORMAT);
+            writer.sodium$push(stack, buffer, quad.vertices().length, EntityVertex.FORMAT);
         }
     }
 
